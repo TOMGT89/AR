@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AR Cards Editor</title>
+  <style>
+    body{font-family:Arial;margin:20px}
+    input, select, textarea {width:100%; padding:6px;margin:6px 0}
+    .card {border:1px solid #ddd;padding:10px;margin-bottom:12px;border-radius:6px}
+    .row {display:flex; gap:8px}
+    .row > div {flex:1}
+    button {padding:8px 12px;border-radius:6px;border:0;background:#0b84ff;color:#fff}
+  </style>
+</head>
+<body>
+  <h2>AR Cards Editor</h2>
+  <div id="list"></div>
+  <button id="add">Προσθήκη νέας κάρτας</button>
+  <hr>
+  <button id="download">Κατέβασε JSON</button>
+
+<script>
+let data = { cards: [] };
+
+async function load() {
+  try {
+    const res = await fetch('cards.json', {cache: "no-store"});
+    data = await res.json();
+  } catch(e) {
+    data = { cards: [] };
+  }
+  render();
+}
+
+function render(){
+  const cont = document.getElementById('list'); cont.innerHTML = '';
+  data.cards.forEach((c, idx) => {
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = `
+      <strong>#${idx+1} — id: <input data-path="id" value="${c.id||''}" /></strong>
+      <div><label>Marker type</label>
+      <select data-path="marker.type">
+        <option ${c.marker && c.marker.type==='preset'?'selected':''} value="preset">preset</option>
+        <option ${c.marker && c.marker.type==='pattern'?'selected':''} value="pattern">pattern</option>
+      </select>
+      <input data-path="marker.value" placeholder="preset value or patterns/file.patt" value="${c.marker?c.marker.value:''}" />
+      </div>
+      <div><label>Content type</label>
+      <select data-path="content.type">
+        <option ${c.content && c.content.type==='video'?'selected':''} value="video">video</option>
+        <option ${c.content && c.content.type==='model'?'selected':''} value="model">model</option>
+        <option ${c.content && c.content.type==='image'?'selected':''} value="image">image</option>
+        <option ${c.content && c.content.type==='text'?'selected':''} value="text">text</option>
+      </select>
+      <input data-path="content.url" placeholder="url (media/...)" value="${c.content.url||''}" />
+      <input data-path="content.value" placeholder="text value" value="${c.content.value||''}" />
+      <div class="row">
+        <div><label>position</label><input data-path="content.position" value="${c.content.position||''}" /></div>
+        <div><label>rotation</label><input data-path="content.rotation" value="${c.content.rotation||''}" /></div>
+        <div><label>scale</label><input data-path="content.scale" value="${c.content.scale||''}" /></div>
+      </div>
+      <button data-action="remove">Διαγραφή</button>
+    `;
+    // events bind
+    Array.from(d.querySelectorAll('[data-path]')).forEach(inp => {
+      inp.addEventListener('input', (ev)=>{
+        const path = inp.getAttribute('data-path').split('.');
+        let obj = data.cards[idx];
+        for (let i=0;i<path.length-1;i++){ if (!obj[path[i]]) obj[path[i]]={}; obj=obj[path[i]]; }
+        obj[path[path.length-1]] = inp.value;
+      });
+    });
+    d.querySelector('[data-action="remove"]').addEventListener('click', ()=> {
+      data.cards.splice(idx,1);
+      render();
+    });
+    cont.appendChild(d);
+  });
+}
+
+document.getElementById('add').addEventListener('click', ()=> {
+  data.cards.push({
+    id: 'card' + (data.cards.length+1),
+    marker: { type: 'preset', value: 'hiro' },
+    content: { type: 'text', value: 'Νέα κάρτα', position: '0 0.8 0', rotation:'0 0 0', scale:'1 1 1' }
+  });
+  render();
+});
+
+document.getElementById('download').addEventListener('click', ()=> {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'cards.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+load();
+</script>
+</body>
+</html>

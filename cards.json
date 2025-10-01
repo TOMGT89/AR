@@ -1,0 +1,29 @@
+{
+  "cards": [
+    {
+      "id": "card1",
+      "type": "video",
+      "url": "video1.mp4",
+      "position": "0 1 0",
+      "rotation": "0 0 0",
+      "scale": "1 1 1"
+    },
+    {
+      "id": "card2",
+      "type": "model",
+      "url": "model.glb",
+      "position": "0 0.5 0",
+      "rotation": "0 90 0",
+      "scale": "0.3 0.3 0.3"
+    },
+    {
+      "id": "card3",
+      "type": "text",
+      "text": "Καλησπέρα!",
+      "color": "blue",
+      "position": "0 1 0",
+      "rotation": "0 0 0",
+      "scale": "1 1 1"
+    }
+  ]
+}

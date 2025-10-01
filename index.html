@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="https://aframe.io/releases/1.2.0/aframe.min.js"></script>
+    <script src="https://cdn.rawgit.com/jeromeetienne/AR.js/2.2.1/aframe/build/aframe-ar.js"></script>
+  </head>
+  <body style="margin: 0; overflow: hidden;">
+    <a-scene embedded arjs>
+      <!-- Δηλώνουμε markers για τις κάρτες -->
+      <a-marker id="card1" preset="hiro"></a-marker>
+      <a-marker id="card2" type="pattern" url="pattern-card2.patt"></a-marker>
+      <a-marker id="card3" type="pattern" url="pattern-card3.patt"></a-marker>
+      <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+      fetch("cards.json")
+        .then(res => res.json())
+        .then(data => {
+          data.cards.forEach(card => {
+            let marker = document.querySelector(`#${card.id}`);
+            let el;
+
+            if (card.type === "video") {
+              el = document.createElement("a-video");
+              el.setAttribute("src", card.url);
+            } else if (card.type === "model") {
+              el = document.createElement("a-entity");
+              el.setAttribute("gltf-model", `url(${card.url})`);
+            } else if (card.type === "text") {
+              el = document.createElement("a-text");
+              el.setAttribute("value", card.text);
+              el.setAttribute("color", card.color || "white");
+            }
+
+            // Θέση / περιστροφή / μέγεθος από JSON
+            el.setAttribute("position", card.position);
+            el.setAttribute("rotation", card.rotation);
+            el.setAttribute("scale", card.scale);
+
+            marker.appendChild(el);
+          });
+        });
+    </script>
+  </body>
+</html>
